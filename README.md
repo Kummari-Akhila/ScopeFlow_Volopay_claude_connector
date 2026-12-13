@@ -83,7 +83,7 @@ These are hypotheses, not reported performance.
 ## Live Deployment & Video Walkthrough
 
 - **Live Render Deployment:** [https://scopeflow-volopay-demo.onrender.com](https://scopeflow-volopay-demo.onrender.com)
-- **Live MCP Server Endpoint:** `https://scopeflow-volopay-demo.onrender.com/mcp`
+- **Live MCP Server Endpoint:** [https://scopeflow-volopay-demo.onrender.com/mcp](https://scopeflow-volopay-demo.onrender.com/mcp)
 - **Health Check Endpoint:** [https://scopeflow-volopay-demo.onrender.com/health](https://scopeflow-volopay-demo.onrender.com/health)
 - **Demo Video (< 5 mins):** <YOUR-YOUTUBE-OR-LOOM-VIDEO-LINK>
 - **Evaluator Credentials:** `evaluator@volopay.co` / `VolopayDemo2026!`
