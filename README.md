@@ -80,10 +80,14 @@ The MCP server exposes exactly three tools:
 - **Year 3:** become a proposal-to-approval operating layer for service businesses, with integrations for invoicing and CRM while keeping AI calls customer-funded.
 
 These are hypotheses, not reported performance.
+## Live Deployment & Video Walkthrough
 
-## 8. Video preparation
-Keep the final recording below five minutes (aim for about 4:40 to leave a buffer). The assignment suggests roughly 45 seconds for founder/background, 30 seconds for strongest prior work, 1 minute for the customer/problem, 2 minutes for the live Claude-to-app demo, and 45 seconds for business economics.
+- **Live Render Deployment:** [https://scopeflow-volopay-demo.onrender.com](https://scopeflow-volopay-demo.onrender.com)
+- **Live MCP Server Endpoint:** `https://scopeflow-volopay-demo.onrender.com/mcp`
+- **Health Check Endpoint:** [https://scopeflow-volopay-demo.onrender.com/health](https://scopeflow-volopay-demo.onrender.com/health)
+- **Demo Video (< 5 mins):** <YOUR-YOUTUBE-OR-LOOM-VIDEO-LINK>
+- **Evaluator Credentials:** `evaluator@volopay.co` / `VolopayDemo2026!`
 
-- Use only personal background and project claims you can substantiate. Do not present example projects, security claims, customer counts, pricing, or revenue forecasts as facts unless they are yours and verifiable.
-- Explain the unit economics honestly: ScopeFlow pays no per-request AI API charge in this model, but still has hosting, storage, support, and payment costs. Measure the actual hosting bill and label pricing/customer-growth targets as hypotheses until tested.
-- For the demo, create a proposal in Claude, show it in ScopeFlow, edit a line item, publish it, open the client URL, and approve with a demo name. Explain that approval is recorded; actual invoice/payment execution is outside this MVP.
+
+
+*(Note: Hosted on Render's free tier, which spins down after 15 minutes of inactivity. If the initial page load takes ~30–50 seconds, Render is waking the container from sleep.)*
