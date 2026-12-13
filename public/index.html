@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScopeFlow — Claude-Powered Proposal & Scoped Quote Portal (Zero Internal AI)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">SF</div>
+        <div>
+          <h1 class="text-xl font-bold text-slate-900">ScopeFlow</h1>
+          <p class="text-xs text-slate-500">Client Proposal & Sign-off Portal • $0 AI Cost</p>
+        </div>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-6">
+        Sign in to manage proposals drafted by your Claude workspace, edit pricing/deliverables, and publish live client approval links.
+      </p>
+
+      <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 mb-6 text-xs text-indigo-900">
+        <div class="font-semibold mb-1">Volopay Evaluator Test Credentials:</div>
+        <div>Username: <code class="font-mono bg-white px-1.5 py-0.5 rounded border">evaluator@volopay.co</code></div>
+        <div class="mt-1">Password: <code class="font-mono bg-white px-1.5 py-0.5 rounded border">VolopayDemo2026!</code></div>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Email / Username</label>
+          <input type="text" id="loginUser" value="evaluator@volopay.co" required
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Password</label>
+          <input type="password" id="loginPass" value="VolopayDemo2026!" required
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+        </div>
+        <div id="loginError" class="text-xs text-red-600 hidden"></div>
+        <button type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm">
+          Sign In to Workspace
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE DASHBOARD -->
+  <div id="appView" class="hidden min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold">SF</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-900">ScopeFlow</span>
+              <span class="text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+                Zero Internal AI • MCP Endpoint Ready
+              </span>
+            </div>
+            <p class="text-xs text-slate-500" id="workspaceLabel">Apex Digital Studio</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="openMcpModal()"
+            class="text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+            <span>🔌 Connect Claude (MCP)</span>
+          </button>
+          <button onclick="createNewBlankProposal()"
+            class="text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3.5 py-2 rounded-lg transition">
+            + Manual Draft
+          </button>
+          <button onclick="logout()"
+            class="text-xs text-slate-500 hover:text-slate-800 px-2 py-1">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Sidebar: Proposals List -->
+      <div class="lg:col-span-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Proposals (<span id="proposalCount">0</span>)</h2>
+          <button onclick="loadProposals()" class="text-xs text-indigo-600 hover:underline font-medium">↻ Refresh</button>
+        </div>
+
+        <div id="proposalList" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Right Panel: Proposal Editor & Live Preview -->
+      <div class="lg:col-span-8">
+        <div id="emptyEditorState" class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+          <p class="text-slate-500 text-sm">Select a proposal from the left or ask Claude via MCP to generate one.</p>
+        </div>
+
+        <div id="editorPanel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Editor Header -->
+          <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span id="statusBadge" class="text-xs font-bold uppercase px-2.5 py-1 rounded-full">DRAFT</span>
+              <span class="text-xs text-slate-500 font-mono" id="proposalIdLabel"></span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <a id="liveClientLinkBtn" href="#" target="_blank"
+                class="text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg transition">
+                ↗ Open Client Page
+              </a>
+              <span id="clientLinkHint" class="hidden basis-full text-right text-[11px] text-amber-700">Save & Publish to make this page available.</span>
+              <button id="saveDraftBtn" onclick="saveProposal('draft')"
+                class="text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 px-3.5 py-1.5 rounded-lg transition">
+                Save Draft
+              </button>
+              <button id="publishBtn" onclick="saveProposal('published')"
+                class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 rounded-lg transition shadow-sm">
+                Save & Publish Live
+              </button>
+            </div>
+          </div>
+
+          <!-- Approval Banner if Approved -->
+          <div id="approvedBanner" class="hidden bg-emerald-50 border-b border-emerald-200 px-6 py-3 text-xs text-emerald-900 flex items-center justify-between">
+            <div>
+              <span>✅ <strong>Approved • Ready for invoicing</strong></span>
+              <p class="mt-1 text-emerald-800">Approval recorded from <strong id="approvedByText"></strong>; invoicing and payment collection are not integrated in this demo.</p>
+            </div>
+            <span id="approvedAtText" class="text-emerald-700"></span>
+          </div>
+
+          <!-- Editable Form -->
+          <div class="p-6 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Project Title</label>
+                <input type="text" id="editProjectTitle"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Client Name / Company</label>
+                <input type="text" id="editClientName"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Client Email</label>
+                <input type="email" id="editClientEmail"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Currency</label>
+                  <select id="editCurrency"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+                    <option value="USD">USD ($)</option>
+                    <option value="INR">INR (₹)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Valid Until</label>
+                  <input type="date" id="editValidUntil"
+                    class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Executive Summary</label>
+              <textarea id="editSummary" rows="3"
+                class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+            </div>
+
+            <!-- Deliverables Table -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-xs font-semibold text-slate-600 uppercase">Scoped Deliverables & Pricing</label>
+                <button type="button" onclick="addDeliverableRow()"
+                  class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">+ Add Line Item</button>
+              </div>
+              <div id="deliverablesContainer" class="space-y-3">
+                <!-- Dynamic rows -->
+              </div>
+              <div class="mt-4 pt-4 border-t border-slate-200 flex justify-between items-center">
+                <span class="text-sm font-semibold text-slate-600">Total Scoped Investment</span>
+                <span class="text-xl font-bold text-slate-900" id="totalAmountDisplay">USD 0</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Payment Terms & Schedule</label>
+              <input type="text" id="editPaymentTerms"
+                class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+
+            <div class="pt-2 flex items-center justify-between border-t border-slate-100">
+              <button type="button" onclick="deleteCurrentProposal()"
+                class="text-xs text-red-600 hover:underline font-medium">Delete Proposal</button>
+              <span id="saveToast" class="text-xs font-semibold text-emerald-600 hidden">✓ Saved & Live Updated!</span>
+              <span id="actionError" class="text-xs font-semibold text-red-600 hidden" role="alert"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MCP CONNECTION MODAL -->
+  <div id="mcpModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">🔌 Connect ScopeFlow to Claude via MCP</h3>
+        <button onclick="closeMcpModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <p class="text-sm text-slate-600">
+        ScopeFlow has <strong>no AI inside</strong>. This URL is the app's MCP endpoint; showing it here does not connect Claude automatically.
+      </p>
+
+      <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+        <strong>For this local run:</strong> use Claude Desktop on this same computer. Claude on the web cannot reach a <code>localhost</code> URL; it needs a publicly deployed HTTPS URL.
+      </div>
+
+      <div class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs font-mono space-y-2">
+        <div class="text-slate-400">// Local MCP endpoint (Claude Desktop on this computer)</div>
+        <div id="mcpUrlDisplay" class="text-emerald-400 break-all font-semibold"></div>
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button onclick="copyMcpUrl()" class="rounded-md bg-white/10 hover:bg-white/20 px-3 py-1.5 text-white">Copy MCP URL</button>
+          <button onclick="copyClaudeDesktopConfig()" class="rounded-md bg-white/10 hover:bg-white/20 px-3 py-1.5 text-white">Copy Desktop Config</button>
+        </div>
+      </div>
+      <p id="mcpCopyStatus" class="hidden text-xs text-emerald-700" role="status"></p>
+
+      <div id="mcpConnectionStatus" class="text-xs rounded-lg bg-slate-100 p-3 text-slate-700" role="status">
+        Checking whether the ScopeFlow server is reachable...
+      </div>
+
+      <div class="space-y-2 text-xs text-slate-700">
+        <div class="font-bold text-slate-900">Connect Claude Desktop on this computer</div>
+        <ol class="list-decimal list-inside space-y-1">
+          <li>Keep the ScopeFlow server terminal running.</li>
+          <li>Click <strong>Copy Desktop Config</strong> and merge it into <code>%APPDATA%\Claude\claude_desktop_config.json</code>. Preserve other settings already in the file.</li>
+          <li>Completely restart Claude Desktop. In a new chat, check the tools menu for ScopeFlow, then ask it to create a proposal.</li>
+          <li>Return here and click Refresh. The Claude-created proposal should appear as a draft for you to edit.</li>
+        </ol>
+
+        <div class="font-bold text-slate-900 pt-2">Claude Web</div>
+        <p>Deploy ScopeFlow to a public HTTPS host first, then use that public <code>/mcp</code> address in Claude's custom connector settings (if available on your account). A localhost URL will not work there.</p>
+        <p class="pt-1">MCP availability only means ScopeFlow is serving its tools. Claude is connected only after its tools menu shows ScopeFlow; a created proposal will then appear in this dashboard.</p>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="checkMcpStatus()" class="text-xs font-semibold text-indigo-700 px-3 py-2">Check server</button>
+        <button onclick="closeMcpModal()" class="bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-lg">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let proposals = [];
+    let currentProposal = null;
+    let claudeDesktopConfig = '';
+
+    // Check auth
+    if (localStorage.getItem('scopeflow_token')) {
+      showApp();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('loginUser').value;
+      const password = document.getElementById('loginPass').value;
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || `Sign in failed (${res.status}).`);
+        localStorage.setItem('scopeflow_token', data.token);
+        await showApp();
+      } catch (error) {
+        const errEl = document.getElementById('loginError');
+        errEl.textContent = error.message || 'Unable to sign in. Please try again.';
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    async function logout() {
+      const token = localStorage.getItem('scopeflow_token');
+      if (token) {
+        try {
+          await fetch('/api/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+        } finally {
+          localStorage.removeItem('scopeflow_token');
+          location.reload();
+        }
+        return;
+      }
+      localStorage.removeItem('scopeflow_token');
+      location.reload();
+    }
+
+    async function showApp() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+
+      const mcpUrl = `${window.location.origin}/mcp`;
+      document.getElementById('mcpUrlDisplay').textContent = mcpUrl;
+      claudeDesktopConfig = JSON.stringify({
+        mcpServers: {
+          scopeflow: {
+            command: "npx",
+            args: ["-y", "mcp-remote", mcpUrl]
+          }
+        }
+      }, null, 2);
+
+      try {
+        await loadProposals();
+      } catch (error) {
+        localStorage.removeItem('scopeflow_token');
+        document.getElementById('appView').classList.add('hidden');
+        document.getElementById('loginView').classList.remove('hidden');
+        const errEl = document.getElementById('loginError');
+        errEl.textContent = error.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function workspaceFetch(url, options = {}) {
+      const token = localStorage.getItem('scopeflow_token');
+      const headers = { ...(options.headers || {}), Authorization: `Bearer ${token}` };
+      if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+      const res = await fetch(url, { ...options, headers });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || data.message || `Request failed (${res.status}).`);
+      }
+      return res;
+    }
+
+    async function loadProposals() {
+      const res = await workspaceFetch('/api/proposals');
+      proposals = await res.json();
+      document.getElementById('proposalCount').textContent = proposals.length;
+      renderProposalList();
+
+      const params = new URLSearchParams(window.location.search);
+      const targetId = params.get('proposal');
+      if (targetId) {
+        const found = proposals.find(p => p.id === targetId);
+        if (found) selectProposal(found.id);
+      } else if (currentProposal) {
+        const refreshed = proposals.find(p => p.id === currentProposal.id);
+        if (refreshed) selectProposal(refreshed.id);
+      } else if (proposals.length > 0) {
+        selectProposal(proposals[0].id);
+      }
+    }
+
+    function renderProposalList() {
+      const container = document.getElementById('proposalList');
+      container.innerHTML = '';
+      proposals.forEach(p => {
+        const total = p.deliverables.reduce((s, d) => s + Number(d.amount || 0), 0);
+        const isSelected = currentProposal && currentProposal.id === p.id;
+        const badgeColor = p.status === 'approved'
+          ? 'bg-emerald-100 text-emerald-800'
+          : p.status === 'published'
+            ? 'bg-indigo-100 text-indigo-800'
+            : 'bg-amber-100 text-amber-800';
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.setAttribute('aria-pressed', String(Boolean(isSelected)));
+        card.onclick = () => selectProposal(p.id);
+        card.className = `block w-full text-left p-4 rounded-xl border cursor-pointer transition focus:outline-none focus:ring-2 focus:ring-indigo-300 ${
+          isSelected ? 'bg-white border-indigo-500 ring-2 ring-indigo-100 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold text-sm text-slate-900 line-clamp-1">${escapeHtml(p.projectTitle)}</div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${badgeColor}">${p.status}</span>
+          </div>
+          <div class="text-xs text-slate-500 mt-1">${escapeHtml(p.clientName)}</div>
+          <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-100 text-xs">
+            <span class="font-bold text-slate-800">${p.currency} ${total.toLocaleString()}</span>
+            <span class="text-slate-400">${p.deliverables.length} items</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectProposal(id) {
+      currentProposal = proposals.find(p => p.id === id);
+      if (!currentProposal) return;
+
+      renderProposalList();
+      document.getElementById('emptyEditorState').classList.add('hidden');
+      document.getElementById('editorPanel').classList.remove('hidden');
+
+      document.getElementById('proposalIdLabel').textContent = `ID: ${currentProposal.id}`;
+      document.getElementById('editProjectTitle').value = currentProposal.projectTitle;
+      document.getElementById('editClientName').value = currentProposal.clientName;
+      document.getElementById('editClientEmail').value = currentProposal.clientEmail || '';
+      document.getElementById('editCurrency').value = currentProposal.currency || 'USD';
+      document.getElementById('editValidUntil').value = currentProposal.validUntil || '2026-12-31';
+      document.getElementById('editSummary').value = currentProposal.executiveSummary || '';
+      document.getElementById('editPaymentTerms').value = currentProposal.paymentTerms || '';
+
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = currentProposal.status.toUpperCase();
+      badge.className = 'text-xs font-bold uppercase px-2.5 py-1 rounded-full ' + (
+        currentProposal.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+        currentProposal.status === 'published' ? 'bg-indigo-100 text-indigo-800' :
+        'bg-amber-100 text-amber-800'
+      );
+
+      const clientLink = document.getElementById('liveClientLinkBtn');
+      const clientLinkHint = document.getElementById('clientLinkHint');
+      const isPublic = ['published', 'approved'].includes(currentProposal.status);
+      if (isPublic) {
+        clientLink.href = `/p/${encodeURIComponent(currentProposal.slug)}`;
+      } else {
+        clientLink.removeAttribute('href');
+      }
+      clientLink.title = isPublic ? 'Open the published client proposal' : 'Publish this proposal before opening the client page';
+      clientLink.setAttribute('aria-disabled', String(!isPublic));
+      clientLink.classList.toggle('opacity-50', !isPublic);
+      clientLink.classList.toggle('cursor-not-allowed', !isPublic);
+      clientLink.tabIndex = isPublic ? 0 : -1;
+      clientLink.textContent = isPublic ? '↗ Open Client Page' : 'Client Page Not Published';
+      clientLinkHint.classList.toggle('hidden', isPublic);
+
+      const isApproved = currentProposal.status === 'approved';
+      document.querySelectorAll('#editorPanel input, #editorPanel textarea, #editorPanel select, #editorPanel button').forEach(element => {
+        if (element.id !== 'liveClientLinkBtn') element.disabled = isApproved;
+      });
+      document.getElementById('approvedBanner').classList.toggle('hidden', !isApproved);
+
+      const approvedBanner = document.getElementById('approvedBanner');
+      if (currentProposal.status === 'approved') {
+        approvedBanner.classList.remove('hidden');
+        document.getElementById('approvedByText').textContent = currentProposal.approvedBy || 'client';
+        document.getElementById('approvedAtText').textContent = currentProposal.approvedAt
+          ? `Approval recorded ${new Date(currentProposal.approvedAt).toLocaleString()}`
+          : '';
+      } else {
+        approvedBanner.classList.add('hidden');
+      }
+
+      renderDeliverables(currentProposal.deliverables);
+    }
+
+    function renderDeliverables(items) {
+      const container = document.getElementById('deliverablesContainer');
+      container.innerHTML = '';
+      items.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2 deliverable-row';
+        row.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
+            <input type="text" placeholder="Deliverable Title" value="${escapeHtml(item.title)}"
+              class="md:col-span-6 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold del-title" />
+            <input type="text" placeholder="Timeline (e.g. Week 1)" value="${escapeHtml(item.timeline)}"
+              class="md:col-span-3 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs del-timeline" />
+            <div class="md:col-span-3 flex items-center gap-1">
+              <input type="number" placeholder="Price" value="${item.amount}" oninput="recalculateTotal()"
+                class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-right del-amount" />
+              <button type="button" onclick="this.closest('.deliverable-row').remove(); recalculateTotal();"
+                class="text-slate-400 hover:text-red-600 px-1.5 text-sm font-bold">&times;</button>
+            </div>
+          </div>
+          <input type="text" placeholder="Deliverable scope details..." value="${escapeHtml(item.description)}"
+            class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-600 del-desc" />
+        `;
+        container.appendChild(row);
+      });
+      recalculateTotal();
+    }
+
+    function addDeliverableRow() {
+      const container = document.getElementById('deliverablesContainer');
+      const row = document.createElement('div');
+      row.className = 'p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2 deliverable-row';
+      row.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
+          <input type="text" placeholder="New Deliverable Title" value=""
+            class="md:col-span-6 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold del-title" />
+          <input type="text" placeholder="Timeline" value="Week 1"
+            class="md:col-span-3 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs del-timeline" />
+          <div class="md:col-span-3 flex items-center gap-1">
+            <input type="number" placeholder="0" value="500" oninput="recalculateTotal()"
+              class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-right del-amount" />
+            <button type="button" onclick="this.closest('.deliverable-row').remove(); recalculateTotal();"
+              class="text-slate-400 hover:text-red-600 px-1.5 text-sm font-bold">&times;</button>
+          </div>
+        </div>
+        <input type="text" placeholder="Deliverable scope details..." value=""
+          class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-600 del-desc" />
+      `;
+      container.appendChild(row);
+      recalculateTotal();
+    }
+
+    function recalculateTotal() {
+      const currency = document.getElementById('editCurrency').value || 'USD';
+      let total = 0;
+      document.querySelectorAll('.del-amount').forEach(inp => {
+        total += Number(inp.value) || 0;
+      });
+      document.getElementById('totalAmountDisplay').textContent = `${currency} ${total.toLocaleString()}`;
+    }
+
+    document.getElementById('editCurrency').addEventListener('change', recalculateTotal);
+
+    function collectDeliverablesFromForm() {
+      const rows = document.querySelectorAll('.deliverable-row');
+      return Array.from(rows).map(row => ({
+        title: row.querySelector('.del-title').value,
+        timeline: row.querySelector('.del-timeline').value,
+        amount: Number(row.querySelector('.del-amount').value) || 0,
+        description: row.querySelector('.del-desc').value
+      }));
+    }
+
+    async function saveProposal(newStatus) {
+      if (!currentProposal) return;
+      const payload = {
+        projectTitle: document.getElementById('editProjectTitle').value,
+        clientName: document.getElementById('editClientName').value,
+        clientEmail: document.getElementById('editClientEmail').value,
+        currency: document.getElementById('editCurrency').value,
+        validUntil: document.getElementById('editValidUntil').value,
+        executiveSummary: document.getElementById('editSummary').value,
+        paymentTerms: document.getElementById('editPaymentTerms').value,
+        deliverables: collectDeliverablesFromForm(),
+        status: newStatus || currentProposal.status
+      };
+
+      try {
+        const res = await workspaceFetch(`/api/proposals/${currentProposal.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const updated = await res.json();
+        currentProposal = updated;
+        await loadProposals();
+        document.getElementById('actionError').classList.add('hidden');
+        const toast = document.getElementById('saveToast');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2500);
+      } catch (error) {
+        showActionError(error);
+      }
+    }
+
+    async function createNewBlankProposal() {
+      try {
+        const res = await workspaceFetch('/api/proposals', {
+          method: 'POST',
+          body: JSON.stringify({
+            clientName: 'New Client Inc.',
+            projectTitle: 'Custom Consulting Engagement',
+            executiveSummary: 'Scope of work drafted in ScopeFlow.',
+            deliverables: [{ title: 'Discovery & Architecture', description: 'Initial assessment', timeline: 'Week 1', amount: 1000 }]
+          })
+        });
+        currentProposal = await res.json();
+        await loadProposals();
+        document.getElementById('actionError').classList.add('hidden');
+      } catch (error) {
+        showActionError(error);
+      }
+    }
+
+    async function deleteCurrentProposal() {
+      if (!currentProposal) return;
+      try {
+        await workspaceFetch(`/api/proposals/${currentProposal.id}`, { method: 'DELETE' });
+        currentProposal = null;
+        document.getElementById('editorPanel').classList.add('hidden');
+        document.getElementById('emptyEditorState').classList.remove('hidden');
+        await loadProposals();
+        document.getElementById('actionError').classList.add('hidden');
+      } catch (error) {
+        showActionError(error);
+      }
+    }
+
+    function showActionError(error) {
+      const el = document.getElementById('actionError');
+      el.textContent = error.message || 'The action failed. Please try again.';
+      el.classList.remove('hidden');
+    }
+
+    function openMcpModal() {
+      document.getElementById('mcpModal').classList.remove('hidden');
+      checkMcpStatus();
+    }
+
+    async function copyMcpUrl() {
+      await copyToClipboard(document.getElementById('mcpUrlDisplay').textContent, 'MCP URL copied.');
+    }
+
+    async function copyClaudeDesktopConfig() {
+      await copyToClipboard(claudeDesktopConfig, 'Claude Desktop config copied. Merge it into the existing config file.');
+    }
+
+    async function copyToClipboard(value, successMessage) {
+      const status = document.getElementById('mcpCopyStatus');
+      try {
+        await navigator.clipboard.writeText(value);
+        status.textContent = successMessage;
+        status.classList.remove('hidden');
+      } catch (error) {
+        const manualCopy = window.prompt('Clipboard access is unavailable. Copy this text manually:', value);
+        status.textContent = manualCopy === null
+          ? `Copy was cancelled: ${error.message}`
+          : 'Use the text in the prompt to complete the copy.';
+        status.classList.remove('hidden');
+      }
+    }
+
+    async function checkMcpStatus() {
+      const status = document.getElementById('mcpConnectionStatus');
+      status.textContent = 'Checking whether the ScopeFlow server is reachable...';
+      try {
+        const response = await fetch('/health');
+        if (!response.ok) throw new Error(`Server returned ${response.status}`);
+        const health = await response.json();
+        status.textContent = `ScopeFlow server is reachable; MCP endpoint ${health.mcpEndpoint} is available. This does not confirm that Claude is connected.`;
+      } catch (error) {
+        status.textContent = `ScopeFlow server could not be reached: ${error.message}. Make sure npm start is still running.`;
+      }
+    }
+
+    function closeMcpModal() {
+      document.getElementById('mcpModal').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "prop-volopay-demo-001",
+    "slug": "spend-controls-expense-workflow-demo",
+    "clientName": "Northstar Finance (Demo)",
+    "clientEmail": "",
+    "projectTitle": "Spend Controls & Expense Workflow Setup",
+    "executiveSummary": "A sample B2B implementation engagement to configure spend policies, approval flows, and a finance handover for a growing team.",
+    "currency": "INR",
+    "deliverables": [
+      {
+        "id": "volopay-del-1",
+        "title": "Spend Policy & Approval Mapping",
+        "description": "Document spending limits, approver roles, and exception workflows.",
+        "timeline": "Week 1",
+        "amount": 15000
+      },
+      {
+        "id": "volopay-del-2",
+        "title": "Expense Workflow Configuration",
+        "description": "Configure a sample employee expense and manager review workflow.",
+        "timeline": "Week 2",
+        "amount": 22000
+      },
+      {
+        "id": "volopay-del-3",
+        "title": "Finance Handover & Reconciliation Guide",
+        "description": "Prepare a handover checklist and reconciliation walkthrough for the finance team.",
+        "timeline": "Week 3",
+        "amount": 8000
+      }
+    ],
+    "paymentTerms": "50% at kickoff, 50% after handover. Demo only; no payment is collected.",
+    "validUntil": "2027-01-12",
+    "status": "published",
+    "approvedBy": null,
+    "approvedAt": null,
+    "createdAt": "2026-12-13T13:06:42.450Z",
+    "updatedAt": "2026-12-13T13:06:42.450Z"
+  },
+  {
+    "id": "prop-91e11606",
+    "slug": "custom-consulting-engagement-6180",
+    "clientName": "New Client Inc._ghwe",
+    "clientEmail": "client_cli11@gmail.com",
+    "projectTitle": "Custom Consulting_Engagement",
+    "executiveSummary": "Scope of work drafted in ScopeFlow.",
+    "currency": "USD",
+    "deliverables": [
+      {
+        "id": "del-1-1797093675667",
+        "title": "Discovery & Architecture",
+        "description": "Initial assessment. complete it",
+        "timeline": "Week 1",
+        "amount": 16000
+      },
+      {
+        "id": "del-2-1797093675667",
+        "title": "delivery",
+        "description": "scope",
+        "timeline": "Week 2",
+        "amount": 5200
+      }
+    ],
+    "paymentTerms": "50% upfront, 50% upon completion.",
+    "validUntil": "2026-12-31",
+    "status": "published",
+    "approvedBy": null,
+    "approvedAt": null,
+    "createdAt": "2026-12-12T16:39:50.860Z",
+    "updatedAt": "2026-12-12T16:41:15.667Z"
+  },
+  {
+    "id": "prop-6e5a6479",
+    "slug": "custom-consulting-engagement-5224",
+    "clientName": "New Client Inc.",
+    "clientEmail": "",
+    "projectTitle": "Custom Consulting Engagement",
+    "executiveSummary": "Scope of work drafted in ScopeFlow.",
+    "currency": "USD",
+    "deliverables": [
+      {
+        "id": "del-1-1797092269507",
+        "title": "Discovery & Architecture",
+        "description": "Initial assessment",
+        "timeline": "Week 1",
+        "amount": 1000
+      }
+    ],
+    "paymentTerms": "50% upfront, 50% upon completion.",
+    "validUntil": "2026-12-31",
+    "status": "approved",
+    "approvedBy": "hello",
+    "approvedAt": "2026-12-12T16:29:37.307Z",
+    "createdAt": "2026-12-12T16:11:30.352Z",
+    "updatedAt": "2026-12-12T16:29:37.307Z"
+  },
+  {
+    "id": "prop-bd3abc0a",
+    "slug": "custom-consulting-engagement-2010",
+    "clientName": "client name",
+    "clientEmail": "client@gmail.com",
+    "projectTitle": "Custom Consulting Engagement",
+    "executiveSummary": "Scope of work drafted in ScopeFlow.",
+    "currency": "USD",
+    "deliverables": [
+      {
+        "id": "del-1-1797093535314",
+        "title": "Discovery & Architecture",
+        "description": "Initial assessment",
+        "timeline": "Week 1",
+        "amount": 1000
+      }
+    ],
+    "paymentTerms": "50% upfront, 50% upon completion.",
+    "validUntil": "2026-12-31",
+    "status": "published",
+    "approvedBy": null,
+    "approvedAt": null,
+    "createdAt": "2026-12-12T16:10:20.952Z",
+    "updatedAt": "2026-12-12T16:38:55.314Z"
+  },
+  {
+    "id": "prop-demo-101",
+    "slug": "finbridge-security-audit-2026",
+    "clientName": "FinBridge Technologies",
+    "clientEmail": "cto@finbridge.io",
+    "projectTitle": "Cloud Infrastructure & API Security Audit",
+    "executiveSummary": "Comprehensive penetration testing, IAM policy review, and API security hardening for FinBridge core payment services prior to Series B compliance review.",
+    "currency": "USD",
+    "deliverables": [
+      {
+        "id": "del-1-1797090824396",
+        "title": "External & API Penetration Testing",
+        "description": "OWASP Top 10 & API Security Top 10 assessment across staging and production endpoints.",
+        "timeline": "Week 1",
+        "amount": 2400
+      },
+      {
+        "id": "del-2-1797090824396",
+        "title": "AWS IAM & VPC Architecture Audit",
+        "description": "Least-privilege role verification, S3 bucket posture check, and network segmentation review.",
+        "timeline": "Week 2",
+        "amount": 1800
+      },
+      {
+        "id": "del-3-1797090824396",
+        "title": "Executive Remediation Report & Retest",
+        "description": "Prioritized CVSS vulnerability report plus one full verification retest after patches.",
+        "timeline": "Week 3",
+        "amount": 1200
+      }
+    ],
+    "paymentTerms": "50% upfront upon approval, 50% upon final remediation sign-off.",
+    "validUntil": "2026-12-31",
+    "status": "approved",
+    "approvedBy": "skdawfsbk",
+    "approvedAt": "2026-12-12T15:53:57.288Z",
+    "createdAt": "2026-12-12T15:51:03.970Z",
+    "updatedAt": "2026-12-12T15:53:57.288Z"
+  }
+]

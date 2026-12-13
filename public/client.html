@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Proposal & Scope Approval — ScopeFlow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen py-10 px-4">
+
+  <div id="loadingBox" class="max-w-3xl mx-auto text-center py-20 text-slate-500 text-sm">
+    Loading proposal...
+  </div>
+
+  <div id="errorBox" class="hidden max-w-xl mx-auto bg-white rounded-2xl p-8 text-center shadow-sm border border-slate-200">
+    <h1 class="text-lg font-bold text-slate-900">Proposal Not Available</h1>
+    <p class="text-sm text-slate-500 mt-2">This proposal link may be invalid or still in draft mode.</p>
+  </div>
+
+  <div id="proposalCard" class="hidden max-w-3xl mx-auto bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+    <!-- Top Banner -->
+    <div class="bg-slate-900 text-white px-8 py-8">
+      <div class="flex items-center justify-between text-xs text-slate-400 mb-4">
+        <span class="font-semibold tracking-wider uppercase text-indigo-400">Apex Digital Studio • ScopeFlow Portal</span>
+        <span id="validUntilLabel"></span>
+      </div>
+      <h1 id="projectTitle" class="text-2xl sm:text-3xl font-bold"></h1>
+      <p class="text-sm text-slate-300 mt-2">Prepared exclusively for <strong id="clientName" class="text-white"></strong></p>
+    </div>
+
+    <!-- Body -->
+    <div class="p-8 space-y-8">
+      <div>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Executive Summary</h2>
+        <p id="executiveSummary" class="text-sm text-slate-700 leading-relaxed"></p>
+      </div>
+
+      <div>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Deliverables & Investment Breakdown</h2>
+        <div id="deliverablesList" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+          <!-- Dynamic items -->
+        </div>
+
+        <div class="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-slate-500 uppercase">Total Project Investment</div>
+            <div id="paymentTerms" class="text-xs text-slate-500 mt-0.5"></div>
+          </div>
+          <div id="totalAmount" class="text-2xl font-bold text-slate-900"></div>
+        </div>
+      </div>
+
+      <!-- Client Sign-Off Box -->
+      <div id="signOffSection" class="bg-indigo-50 border border-indigo-100 rounded-xl p-6">
+        <h3 class="text-sm font-bold text-indigo-950">Approve Scope & Authorize Kickoff</h3>
+        <p class="text-xs text-indigo-800 mt-1 mb-4">
+          By typing your full name below and clicking Approve, you confirm acceptance of the deliverables, timeline, and investment outlined above.
+        </p>
+        <form id="approveForm" class="flex flex-col sm:flex-row gap-3">
+          <input type="text" id="signerNameInput" required placeholder="Type your full name to sign..."
+            class="flex-1 px-3.5 py-2.5 bg-white border border-indigo-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          <button type="submit"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-lg text-sm transition shadow-sm">
+            Approve & Sign Proposal
+          </button>
+        </form>
+        <p id="approvalError" class="hidden text-xs text-red-700 mt-3" role="alert"></p>
+      </div>
+
+      <!-- Already Approved State -->
+      <div id="approvedConfirmation" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-6 text-emerald-950">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-base text-emerald-800">
+            <span>✅ Approved • Ready for invoicing</span>
+          </div>
+          <span class="text-[11px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Invoice next</span>
+        </div>
+        <p class="text-xs text-emerald-800 mt-2">
+          Typed-name approval recorded from <strong id="confirmedSigner"></strong> on <span id="confirmedDate"></span>.
+        </p>
+        <p class="text-xs text-emerald-800 mt-1">This demo records approval only; it does not create invoices or process payments.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const slug = window.location.pathname.split('/').pop();
+
+    async function loadClientProposal() {
+      try {
+        const res = await fetch(`/api/public/proposals/${encodeURIComponent(slug)}`);
+        if (!res.ok) throw new Error('Not found');
+        const p = await res.json();
+
+        document.getElementById('loadingBox').classList.add('hidden');
+        document.getElementById('proposalCard').classList.remove('hidden');
+
+        document.getElementById('projectTitle').textContent = p.projectTitle;
+        document.getElementById('clientName').textContent = p.clientName;
+        document.getElementById('validUntilLabel').textContent = `Valid until ${p.validUntil}`;
+        document.getElementById('executiveSummary').textContent = p.executiveSummary;
+        document.getElementById('paymentTerms').textContent = p.paymentTerms;
+
+        const list = document.getElementById('deliverablesList');
+        list.innerHTML = '';
+        let total = 0;
+        p.deliverables.forEach(item => {
+          total += Number(item.amount || 0);
+          const div = document.createElement('div');
+          div.className = 'p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          div.innerHTML = `
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-sm text-slate-900">${escapeHtml(item.title)}</span>
+                <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">${escapeHtml(item.timeline)}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">${escapeHtml(item.description)}</p>
+            </div>
+            <div class="font-bold text-sm text-slate-900 shrink-0">
+              ${p.currency} ${Number(item.amount || 0).toLocaleString()}
+            </div>
+          `;
+          list.appendChild(div);
+        });
+
+        document.getElementById('totalAmount').textContent = `${p.currency} ${total.toLocaleString()}`;
+
+        if (p.status === 'approved') {
+          document.getElementById('signOffSection').classList.add('hidden');
+          document.getElementById('approvedConfirmation').classList.remove('hidden');
+          document.getElementById('confirmedSigner').textContent = p.approvedBy;
+          document.getElementById('confirmedDate').textContent = new Date(p.approvedAt).toLocaleString();
+        }
+      } catch (e) {
+        document.getElementById('loadingBox').classList.add('hidden');
+        document.getElementById('errorBox').classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('approveForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const signerName = document.getElementById('signerNameInput').value;
+      const res = await fetch(`/api/public/proposals/${slug}/approve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ signerName })
+      });
+      if (res.ok) {
+        loadClientProposal();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        const error = document.getElementById('approvalError');
+        error.textContent = data.error || 'Unable to approve this proposal. Please try again.';
+        error.classList.remove('hidden');
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    loadClientProposal();
+  </script>
+</body>
+</html>
