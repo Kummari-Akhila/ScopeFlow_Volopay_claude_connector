@@ -85,7 +85,7 @@ These are hypotheses, not reported performance.
 - **Live Render Deployment:** [https://scopeflow-volopay-demo.onrender.com](https://scopeflow-volopay-demo.onrender.com)
 - **Live MCP Server Endpoint:** [https://scopeflow-volopay-demo.onrender.com/mcp](https://scopeflow-volopay-demo.onrender.com/mcp)
 - **Health Check Endpoint:** [https://scopeflow-volopay-demo.onrender.com/health](https://scopeflow-volopay-demo.onrender.com/health)
-- **Demo Video (< 5 mins):** <YOUR-YOUTUBE-OR-LOOM-VIDEO-LINK>
+- **Demo Video (< 5 mins):** [https://drive.google.com/file/d/1NBF4ccjJACJw4e-My8SED9QurWG03lb_/view?usp=drivesdk](https://drive.google.com/file/d/1NBF4ccjJACJw4e-My8SED9QurWG03lb_/view?usp=drivesdk)
 - **Evaluator Credentials:** `evaluator@volopay.co` / `VolopayDemo2026!`
 
 
